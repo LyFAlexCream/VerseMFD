@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>VerseMFD-Bridge</AssemblyName>
+    <RootNamespace>VerseMfdBridge</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <Version>1.1.0</Version>
+    <Product>VerseMFD Bridge</Product>
+    <AssemblyTitle>VerseMFD Bridge · Star Citizen Telemetry → WebSocket</AssemblyTitle>
+    <Description>Star Citizen 遥测桥接图形端：gRPC → WebSocket，供 HarmonyOS VerseMFD 平板 HUD 连接</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS8632</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 二维码生成（配对二维码 / 二维码内容） -->
+    <PackageReference Include="QRCoder" Version="1.4.3" />
+    <!-- 桥接运行载荷：由 scripts/make-payload.py 生成（node.exe + bridge + node_modules） -->
+    <EmbeddedResource Include="payload.zip" LogicalName="payload.zip" />
+    <EmbeddedResource Include="assets\titlebar_icon.png" LogicalName="titlebar_icon.png" />
+    <EmbeddedResource Include="assets\titlebar_icon_dark.png" LogicalName="titlebar_icon_dark.png" />
+  </ItemGroup>
+
+</Project>
