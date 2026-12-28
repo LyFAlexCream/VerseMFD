@@ -1,0 +1,32 @@
+# ---- 构建产物 ----
+bin/
+obj/
+dist/
+out/
+publish/
+*.user
+*.suo
+.vs/
+
+# ---- 构建输入（由脚本生成，不入库）----
+payload.zip
+runtime/
+libs/
+bridge/node_modules/
+bridge/bridge-config.json
+bridge/*.bak
+bridge/verse-pair.png
+
+# ---- 运行/测试临时 ----
+testrun/
+vtest/
+shot_*.png
+tmp_*
+*.log
+__pycache__/
+
+# ---- 编辑器 / 系统 ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

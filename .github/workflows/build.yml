@@ -1,0 +1,70 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install bridge dependencies
+        shell: pwsh
+        run: |
+          Push-Location bridge
+          npm install --omit=dev --no-audit --no-fund
+          Pop-Location
+
+      - name: Build payload.zip
+        shell: pwsh
+        run: |
+          $env:NODE_EXE = (node -p "process.execPath")
+          python scripts/make-payload.py
+
+      - name: Publish single-file exe
+        shell: pwsh
+        run: |
+          dotnet publish VerseMFD-Bridge.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -o dist
+
+      - name: Package release zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item dist\VerseMFD-Bridge.exe out\
+          if (Test-Path docs\使用说明.txt) { Copy-Item docs\使用说明.txt out\ }
+          Copy-Item CHANGELOG.md out\
+          Compress-Archive -Path out\* -DestinationPath VerseMFD-Bridge-Windows.zip -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VerseMFD-Bridge-Windows
+          path: VerseMFD-Bridge-Windows.zip
+
+      - name: Publish GitHub Release (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VerseMFD-Bridge-Windows.zip
+          generate_release_notes: true
+          allowUpdates: true
